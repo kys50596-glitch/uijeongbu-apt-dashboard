@@ -109,7 +109,7 @@ button.retry{border:1px solid var(--g);background:#fff;color:var(--g);border-rad
 
   <!-- 6+7 Infra / Commerce -->
   <div class="grid g2b">
-    <section class="card"><h2><span>⑥ 주변 생활 인프라 <small>반경 1.5km · OpenStreetMap</small></span><button class="retry" id="retry" style="display:none">다시 불러오기</button></h2>
+    <section class="card"><h2><span>⑥ 주변 생활 인프라 <small>반경 1.5km · OpenStreetMap(사전 수집)</small></span><button class="retry" id="retry" style="display:none">다시 불러오기</button></h2>
       <div id="infra" class="infra"><div class="loading">단지를 선택하면 표시됩니다.</div></div></section>
     <section class="card"><h2><span>⑦ 주변 상권 정보 <small>반경 700m · OpenStreetMap</small></span></h2>
       <div id="comm"><div class="loading">단지를 선택하면 표시됩니다.</div></div></section>
@@ -145,6 +145,7 @@ button.retry{border:1px solid var(--g);background:#fff;color:var(--g);border-rad
 
 <script src="data.js"></script>
 <script src="apt_info.js"></script>
+<script src="poi.js"></script>
 <script>
 const D = window.DATA, INFO = window.APT_INFO || {};
 const $ = s => document.querySelector(s);
@@ -336,6 +337,12 @@ async function loadInfra(a) {
   poiLayer.clearLayers(); if (circle) map.removeLayer(circle);
   circle = L.circle([la, ln], {radius: 700, color: '#1f5f3a', weight: 1, fillOpacity: .03}).addTo(map);
   $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">주변 정보를 불러오는 중… (지도 서버가 혼잡하면 최대 1분 걸릴 수 있습니다)</div>'; $('#retry').style.display = 'none';
+  if (window.POI) {
+    const near = (rad) => window.POI.filter(p => dist(la, ln, p[0], p[1]) <= rad).map(p => ({lat: p[0], lon: p[1], tags: p[2]}));
+    lastInfra = near(2500).filter(e => e.tags.railway === 'station' || dist(la, ln, e.lat, e.lon) <= 1500 && (e.tags.highway !== 'bus_stop' || dist(la, ln, e.lat, e.lon) <= 800));
+    lastComm = near(700);
+    renderInfra(a); return;
+  }
   const r5 = x => +x.toFixed(4), P = (rad) => `around:${rad},${r5(la)},${r5(ln)}`;
   const H = '[out:json][timeout:40];';
   const QS = [
