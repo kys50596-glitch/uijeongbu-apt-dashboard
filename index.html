@@ -245,7 +245,7 @@ bindTabs('#topTabs', t => { topType = t; renderTop(); });
 
 /* ---------- 지도 ---------- */
 const map = L.map('map').setView([37.7381, 127.0337], 13);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {attribution: '© OpenStreetMap contributors © CARTO', subdomains: 'abcd', maxZoom: 19}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap contributors', maxZoom: 18}).addTo(map);
 let aptMarker = null, poiLayer = L.layerGroup().addTo(map), circle = null;
 const DONG_C = {};
 function posOf(a) { return a.lat ? [a.lat, a.lng] : [37.7381, 127.0337]; }
