@@ -273,18 +273,16 @@ function renderRecent(a) {
 bindTabs('#dTabs', t => { dType = t; if (cur) renderRecent(A[cur]); });
 
 /* ---------- ⑥⑦ 인프라 & 상권 (Overpass) ---------- */
-const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
-async function overpass(q) {
-  const key = 'op:' + q; const c = localStorage.getItem(key);
+const MIRRORS = ['https://lz4.overpass-api.de/api/interpreter', 'https://overpass-api.de/api/interpreter', 'https://z.overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+async function overpass(q, start = 0) {
+  const key = 'op2:' + q; const c = localStorage.getItem(key);
   if (c) try { return JSON.parse(c); } catch (e) {}
-  for (const m of MIRRORS) {
+  for (let n = 0; n < MIRRORS.length + 2; n++) {
     try {
-      const r = await fetch(m, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: AbortSignal.timeout(9000)});
-      if (!r.ok) continue;
-      const j = await r.json();
-      try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {}
-      return j;
+      const r = await fetch(MIRRORS[(start + n) % MIRRORS.length], {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: AbortSignal.timeout(30000)});
+      if (r.ok) { const j = await r.json(); try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {} return j; }
     } catch (e) {}
+    await new Promise(z => setTimeout(z, 1500));
   }
   throw new Error('overpass');
 }
@@ -337,22 +335,35 @@ async function loadInfra(a) {
   const id = ++reqId, [la, ln] = posOf(a);
   poiLayer.clearLayers(); if (circle) map.removeLayer(circle);
   circle = L.circle([la, ln], {radius: 700, color: '#1f5f3a', weight: 1, fillOpacity: .03}).addTo(map);
-  $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">주변 정보를 불러오는 중…</div>'; $('#retry').style.display = 'none';
-  const qi = `[out:json][timeout:40];(nwr(around:1500,${la},${ln})[railway~"^(station|subway_entrance)$"];nwr(around:800,${la},${ln})[highway=bus_stop];nwr(around:1500,${la},${ln})[shop~"^(supermarket|convenience|department_store|mall)$"];nwr(around:1500,${la},${ln})[amenity~"^(school|kindergarten|childcare|university|college|hospital|clinic|doctors|pharmacy|bank|post_office|police|fire_station|townhall|library|marketplace|academy|language_school|music_school)$"];nwr(around:1500,${la},${ln})[leisure~"^(park|playground)$"][name];);out center tags 1200;`;
-  const qc = `[out:json][timeout:40];(nwr(around:700,${la},${ln})[shop];nwr(around:700,${la},${ln})[amenity~"^(restaurant|cafe|fast_food|food_court|bar|pub|ice_cream|cinema|karaoke_box|clinic|dentist|doctors|pharmacy|academy|language_school|music_school)$"];nwr(around:700,${la},${ln})[leisure~"^(fitness_centre|sports_centre)$"];);out center tags 1500;`;
-  try {
-    const [ri, rc] = [await overpass(qi), await overpass(qc)];
-    if (id !== reqId) return;
-    lastInfra = ri.elements; lastComm = rc.elements; renderInfra(a);
-  } catch (e) {
-    if (id !== reqId) return;
-    try { $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">Overpass 서버 응답 없음 → 대체 검색(Nominatim)으로 불러오는 중… (약 20초, 정확도 낮음)</div>';
-      const els = await nominatimFallback(a, id); if (id !== reqId) return;
-      lastInfra = lastComm = els; renderInfra(a); return; } catch (e2) {}
-    if (id !== reqId) return;
-    $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">OpenStreetMap 주변정보 서버(Overpass)에 연결하지 못했습니다. 잠시 후 "다시 불러오기"를 눌러주세요.</div>';
-    $('#retry').style.display = '';
+  $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">주변 정보를 불러오는 중… (지도 서버가 혼잡하면 최대 1분 걸릴 수 있습니다)</div>'; $('#retry').style.display = 'none';
+  const r5 = x => +x.toFixed(4), P = (rad) => `around:${rad},${r5(la)},${r5(ln)}`;
+  const H = '[out:json][timeout:40];';
+  const QS = [
+    [0, `${H}nwr(${P(2500)})[railway=station];out center tags;`],
+    [1, `${H}node(${P(800)})[highway=bus_stop];out tags center 80;`],
+    [2, `${H}nwr(${P(1500)})[shop~"^(supermarket|convenience|department_store|mall)$"];out center tags 100;`],
+    [3, `${H}nwr(${P(1500)})[amenity~"^(school|kindergarten|childcare|university|college|hospital|clinic|pharmacy|bank|post_office|police|fire_station|townhall|library|marketplace|academy)$"];out center tags 300;`],
+    [4, `${H}nwr(${P(1500)})[leisure~"^(park|playground)$"][name];out center tags 80;`],
+    [5, `${H}nwr(${P(700)})[shop];out center tags 400;`],
+    [6, `${H}nwr(${P(700)})[amenity~"^(restaurant|cafe|fast_food|food_court|bar|pub|ice_cream|cinema|karaoke_box|dentist|academy|language_school|music_school|clinic|doctors|pharmacy)$"];out center tags 400;`],
+    [7, `${H}nwr(${P(700)})[leisure~"^(fitness_centre|sports_centre)$"];out center tags 60;`]
+  ];
+  const got = Array(QS.length).fill(null);
+  const paint = () => { if (id !== reqId) return;
+    lastInfra = [0, 1, 2, 3, 4].flatMap(i => got[i] || []); lastComm = [5, 6, 7].flatMap(i => got[i] || []); renderInfra(a); };
+  await Promise.allSettled(QS.map(([i, q]) => overpass(q, i).then(j => { got[i] = j.elements; paint(); })));
+  if (id !== reqId) return;
+  const nOk = got.filter(Boolean).length;
+  if (nOk >= 1) {
+    if (nOk < QS.length) { $('#retry').style.display = ''; $('#retry').textContent = `일부(${QS.length - nOk}/${QS.length}) 불러오기 실패 · 다시 시도`; }
+    return;
   }
+  try { $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">지도 서버가 혼잡해 대체 검색(Nominatim)으로 불러오는 중… (정확도 낮음)</div>';
+    const els = await nominatimFallback(a, id); if (id !== reqId) return;
+    lastInfra = lastComm = els; renderInfra(a); return; } catch (e2) {}
+  if (id !== reqId) return;
+  $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">지도 서버(Overpass)가 혼잡합니다. 잠시 후 "다시 불러오기"를 눌러주세요.</div>';
+  $('#retry').style.display = ''; $('#retry').textContent = '다시 불러오기';
 }
 $('#retry').onclick = () => cur && loadInfra(A[cur]);
 function classify(els, defs, a) {
