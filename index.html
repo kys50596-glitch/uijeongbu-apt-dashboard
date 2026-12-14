@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>의정부시 아파트 실거래가 대시보드 · 이편한세상녹양역 부동산</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--g:#1f5f3a;--gd:#164a2c;--cream:#fff7c9;--bg:#f4f6f3;--line:#dfe5dc;--tx:#1d2a22;--mut:#6b7a70;--up:#d33a3a;--dn:#2f6fd0;--card:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Pretendard","Malgun Gothic",system-ui,sans-serif;background:var(--bg);color:var(--tx);font-size:14px}
+header{background:var(--g);color:#fff;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:20px}
+header .sub{font-size:12px;opacity:.85;margin-top:3px}
+.broker{background:var(--cream);color:var(--gd);border-radius:10px;padding:8px 14px;font-size:12.5px;line-height:1.5}
+.broker b{font-size:15px}
+main{max-width:1500px;margin:0 auto;padding:16px}
+.grid{display:grid;gap:16px;margin-bottom:16px}
+.g2{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.g2b{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media(max-width:1000px){.g2,.g2b{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--gd);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.card h2 small{font-weight:400;color:var(--mut);font-size:12px}
+.tabs{display:inline-flex;border:1px solid var(--g);border-radius:8px;overflow:hidden}
+.tabs button{border:0;background:#fff;color:var(--g);padding:5px 12px;cursor:pointer;font:inherit;font-size:13px}
+.tabs button.on{background:var(--g);color:#fff}
+select,input[type=month]{font:inherit;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#eef3ec;color:var(--gd);text-align:left;padding:6px 8px;font-weight:600;white-space:nowrap}
+td{padding:6px 8px;border-bottom:1px solid #eef1ec}
+td b{white-space:nowrap}td{word-break:keep-all}
+tr.click{cursor:pointer}
+tr.click:hover td{background:#f3f9f1}
+tr.sel td{background:#fff7c9}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.rk{display:inline-block;width:22px;height:22px;line-height:22px;text-align:center;border-radius:50%;background:#e8eee6;font-weight:700;font-size:12px}
+.rk.t{background:var(--g);color:#fff}
+.up{color:var(--up);font-weight:600}.dn{color:var(--dn);font-weight:600}
+#map{height:430px;border-radius:10px;z-index:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#f6f9f4;border-radius:10px;padding:10px 12px}
+.kpi span{font-size:12px;color:var(--mut)}.kpi b{display:block;font-size:19px;margin-top:2px}
+.info{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.info div{background:#f6f9f4;border-radius:8px;padding:8px 10px}
+.info span{display:block;font-size:11.5px;color:var(--mut)}.info b{font-weight:600}
+.info .na b{color:#a0a9a3;font-weight:400}
+.note{font-size:12px;color:var(--mut);margin:8px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line);border-radius:16px;padding:3px 10px;font-size:12px;background:#fff;cursor:pointer;display:inline-flex;gap:5px;align-items:center}
+.chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.chip.off{opacity:.4}
+.infra{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ib{border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.ib h3{margin:0 0 5px;font-size:13px;display:flex;justify-content:space-between}
+.ib ul{margin:0;padding:0;list-style:none;font-size:12.5px}
+.ib li{display:flex;justify-content:space-between;gap:8px;padding:1.5px 0}
+.ib li em{font-style:normal;color:var(--mut);white-space:nowrap}
+.bars .row{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12.5px}
+.bars .row span{width:92px}.bars .bar{height:12px;border-radius:6px;background:var(--g)}
+.scroll{max-height:380px;overflow:auto}
+.flex{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.chartbox{position:relative;height:250px}
+footer{background:var(--gd);color:#dbe8df;padding:18px 24px;font-size:12.5px;line-height:1.7;text-align:center}
+footer b{color:#fff7c9}
+.loading{color:var(--mut);padding:10px}
+button.retry{border:1px solid var(--g);background:#fff;color:var(--g);border-radius:6px;padding:3px 10px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>의정부시 아파트 실거래가 대시보드</h1><div class="sub" id="upd"></div></div>
+  <div class="broker"><b>이편한세상녹양역 부동산 · 김시윤 공인중개사</b><br>☎ 031-873-5454 / 010-3364-5121 · 경기 의정부시 녹양로34번길 47, 상가104호</div>
+</header>
+<main>
+  <!-- 1+2 Top10 & Map -->
+  <div class="grid g2">
+    <section class="card">
+      <h2><span>① 실거래가 TOP 10 <small id="topSub"></small></span>
+        <span class="flex">
+          <select id="topPeriod"><option value="3">최근 3개월</option><option value="6">최근 6개월</option><option value="12" selected>최근 12개월</option><option value="48">전체(4년)</option></select>
+          <span class="tabs" id="topTabs"><button data-t="trade" class="on">매매</button><button data-t="jeonse">전세</button><button data-t="wolse">월세</button></span>
+        </span></h2>
+      <div class="scroll" style="max-height:none"><table id="topTbl"></table></div>
+      <p class="note">단지별 최고 1건 기준 · 행을 클릭하면 아래 상세정보와 우측 지도가 바뀝니다.</p>
+    </section>
+    <section class="card">
+      <h2><span>② 아파트 위치 <small id="mapName"></small></span><span class="flex"><select id="aptPick" style="max-width:190px"></select></span></h2>
+      <div id="map"></div>
+      <p class="note" id="mapNote"></p>
+    </section>
+  </div>
+
+  <!-- 5 Detail -->
+  <section class="card" style="margin-bottom:16px" id="detail">
+    <h2><span id="dName">단지 상세정보</span><small id="dAddr"></small></h2>
+    <div class="kpis" id="dKpi"></div>
+    <div class="info" id="dInfo"></div>
+    <p class="note" id="dInfoNote"></p>
+    <div class="grid g2b" style="margin:14px 0 0">
+      <div><h2 style="font-size:14px">평형별 시세 (최근 12개월)</h2><div class="scroll"><table id="dTypes"></table></div></div>
+      <div><h2 style="font-size:14px">월별 평균 시세 추이</h2><div class="chartbox"><canvas id="dChart"></canvas></div></div>
+    </div>
+    <h2 style="font-size:14px;margin-top:14px"><span>최근 거래 내역</span><span class="tabs" id="dTabs"><button data-t="trade" class="on">매매</button><button data-t="jeonse">전세</button><button data-t="wolse">월세</button></span></h2>
+    <div class="scroll" style="max-height:300px"><table id="dRecent"></table></div>
+  </section>
+
+  <!-- 6+7 Infra / Commerce -->
+  <div class="grid g2b">
+    <section class="card"><h2><span>⑥ 주변 생활 인프라 <small>반경 1.5km · OpenStreetMap</small></span><button class="retry" id="retry" style="display:none">다시 불러오기</button></h2>
+      <div id="infra" class="infra"><div class="loading">단지를 선택하면 표시됩니다.</div></div></section>
+    <section class="card"><h2><span>⑦ 주변 상권 정보 <small>반경 700m · OpenStreetMap</small></span></h2>
+      <div id="comm"><div class="loading">단지를 선택하면 표시됩니다.</div></div></section>
+  </div>
+
+  <!-- 3 Change rate -->
+  <section class="card" style="margin-bottom:16px">
+    <h2><span>③ 기간별 아파트 변동률</span>
+      <span class="flex">
+        <label>시작 <input type="month" id="cFrom"></label><label>종료 <input type="month" id="cTo"></label>
+        <span class="tabs" id="cTabs"><button data-t="trade" class="on">매매</button><button data-t="jeonse">전세</button><button data-t="wolse">월세</button></span>
+      </span></h2>
+    <div class="kpis" id="cKpi"></div>
+    <div class="grid g2b" style="margin-bottom:0">
+      <div><div class="chartbox"><canvas id="cChart"></canvas></div></div>
+      <div><div class="scroll" style="max-height:290px"><table id="cTbl"></table></div></div>
+    </div>
+    <p class="note" id="cNote"></p>
+  </section>
+
+  <!-- 4 Age -->
+  <section class="card" style="margin-bottom:16px">
+    <h2><span>④ 건축연도별 아파트 <small id="ageSub"></small></span>
+      <span class="tabs" id="ageTabs"><button data-t="5" class="on">5년 이내</button><button data-t="10">10년 이내</button><button data-t="15">15년 이내</button><button data-t="99">15년 이상</button></span></h2>
+    <div class="scroll"><table id="ageTbl"></table></div>
+  </section>
+</main>
+<footer>
+  <b>이편한세상녹양역 부동산</b> · 김시윤 공인중개사 · 업무등록번호 가 040 4280<br>
+  전화 031 873 5454 · 팩스 031 873 5453 · 휴대폰 010 3364 5121<br>경기 의정부시 녹양로34번길 47, 상가104호<br>
+  <span style="opacity:.7">자료: 국토교통부 아파트 매매·전월세 실거래가(공공데이터포털), 지도·주변정보 © OpenStreetMap contributors. 실거래 신고 지연으로 최근 월은 집계가 미완성일 수 있으며 참고용입니다.</span>
+</footer>
+
+<script src="data.js"></script>
+<script src="apt_info.js"></script>
+<script>
+const D = window.DATA, INFO = window.APT_INFO || {};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PY = 3.3058;
+const ym = (y, m) => y * 100 + m;
+const addM = (k, n) => { let y = Math.floor(k / 100), m = k % 100 - 1 + n; y += Math.floor(m / 12); m = ((m % 12) + 12) % 12; return y * 100 + m + 1; };
+const fmtP = v => { v = Math.round(v); if (v >= 10000) { const e = Math.floor(v / 10000), r = v % 10000; return e + '억' + (r ? ' ' + r.toLocaleString() : ''); } return v.toLocaleString() + '만'; };
+const fmtYM = k => Math.floor(k / 100) + '.' + String(k % 100).padStart(2, '0');
+const pyeong = a => (a / PY).toFixed(0);
+const A = {}; D.apts.forEach(a => A[a.seq] = a);
+// 정규화: 거래 객체
+const T = D.trades.map(r => ({s: r[0], k: ym(r[1], r[2]), d: r[3], a: r[4], f: r[5], p: r[6], g: r[7]}));
+const R = D.rents.map(r => ({s: r[0], k: ym(r[1], r[2]), d: r[3], a: r[4], f: r[5], dep: r[6], m: r[7], w: r[7] > 0}));
+const J = R.filter(x => !x.w), W = R.filter(x => x.w);
+const SETS = {trade: T, jeonse: J, wolse: W};
+const LATEST = Math.max(...T.map(x => x.k), ...R.map(x => x.k));
+const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+$('#upd').textContent = `데이터 기준: ${fmtYM(LATEST)}까지 · 수집일 ${D.updated} · 단지 ${D.apts.length}개 · 매매 ${T.length.toLocaleString()}건 / 전세 ${J.length.toLocaleString()}건 / 월세 ${W.length.toLocaleString()}건`;
+
+const priceOf = (t, type) => type === 'trade' ? t.p : type === 'jeonse' ? t.dep : t.m;
+const priceTxt = (t, type) => type === 'wolse' ? `${fmtP(t.dep)} / ${t.m}` : fmtP(priceOf(t, type));
+function bindTabs(sel, cb) { document.querySelectorAll(sel + ' button').forEach(b => b.onclick = () => { document.querySelectorAll(sel + ' button').forEach(x => x.classList.remove('on')); b.classList.add('on'); cb(b.dataset.t); }); }
+
+/* ---------- ① TOP10 ---------- */
+let topType = 'trade', cur = null;
+function renderTop() {
+  const n = +$('#topPeriod').value, from = addM(LATEST, -(n - 1));
+  const best = {};
+  SETS[topType].filter(x => x.k >= from).forEach(x => {
+    const b = best[x.s], v = topType === 'wolse' ? x.m * 1e6 + x.dep : priceOf(x, topType);
+    if (!b || v > b.v) best[x.s] = {x, v};
+  });
+  const top = Object.values(best).sort((a, b) => b.v - a.v).slice(0, 10);
+  $('#topSub').textContent = `${fmtYM(from)} ~ ${fmtYM(LATEST)}`;
+  const h = topType === 'wolse' ? '보증금 / 월세(만원)' : topType === 'trade' ? '매매가' : '전세가';
+  $('#topTbl').innerHTML = `<tr><th>순위</th><th>단지</th><th>동</th><th class="n">전용(㎡/평)</th><th class="n">층</th><th class="n">${h}</th><th>거래일</th><th class="n">준공</th></tr>` +
+    top.map(({x}, i) => { const a = A[x.s]; return `<tr class="click ${cur === x.s ? 'sel' : ''}" data-s="${esc(x.s)}"><td><span class="rk ${i < 3 ? 't' : ''}">${i + 1}</span></td><td><b>${esc(a.name)}</b></td><td>${esc(a.dong)}</td><td class="n">${x.a.toFixed(1)} / ${pyeong(x.a)}</td><td class="n">${x.f}</td><td class="n"><b>${priceTxt(x, topType)}</b></td><td>${fmtYM(x.k)}.${String(x.d).padStart(2, '0')}</td><td class="n">${a.built || '-'}</td></tr>`; }).join('');
+  document.querySelectorAll('#topTbl tr.click').forEach(tr => tr.onclick = () => selectApt(tr.dataset.s));
+  return top;
+}
+$('#topPeriod').onchange = renderTop;
+bindTabs('#topTabs', t => { topType = t; renderTop(); });
+
+/* ---------- 지도 ---------- */
+const map = L.map('map').setView([37.7381, 127.0337], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap contributors', maxZoom: 19}).addTo(map);
+let aptMarker = null, poiLayer = L.layerGroup().addTo(map), circle = null;
+const DONG_C = {};
+function posOf(a) { return a.lat ? [a.lat, a.lng] : [37.7381, 127.0337]; }
+
+/* ---------- 단지 선택 ---------- */
+const sel = $('#aptPick');
+sel.innerHTML = D.apts.slice().sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(a => `<option value="${esc(a.seq)}">${esc(a.name)} (${esc(a.dong)})</option>`).join('');
+sel.onchange = () => selectApt(sel.value);
+function selectApt(seq, scroll = true) {
+  cur = seq; sel.value = seq;
+  const a = A[seq], p = posOf(a);
+  $('#mapName').textContent = `· ${a.name}`;
+  if (aptMarker) map.removeLayer(aptMarker);
+  aptMarker = L.marker(p).addTo(map).bindPopup(`<b>${esc(a.name)}</b><br>${esc(a.dong)} ${esc(a.jibun)}`).openPopup();
+  map.setView(p, 16);
+  $('#mapNote').textContent = a.lat ? (a.acc >= 2 ? '※ 위치는 OpenStreetMap 검색 기반으로 실제와 다소 차이날 수 있습니다.' : '※ 정확한 좌표를 찾지 못해 도로/동 기준으로 대략 표시됩니다.') : '※ 좌표를 찾지 못해 의정부시청 부근으로 표시됩니다.';
+  renderTop(); renderDetail(a); loadInfra(a);
+}
+
+/* ---------- ⑤ 상세 ---------- */
+let dType = 'trade', dChart = null;
+function stats(a) {
+  const from = addM(LATEST, -11);
+  const t = T.filter(x => x.s === a.seq), j = J.filter(x => x.s === a.seq), w = W.filter(x => x.s === a.seq);
+  return {t, j, w, t12: t.filter(x => x.k >= from), j12: j.filter(x => x.k >= from), w12: w.filter(x => x.k >= from)};
+}
+function renderDetail(a) {
+  const S = stats(a), age = a.built ? new Date().getFullYear() - a.built : null;
+  $('#dName').textContent = a.name;
+  $('#dAddr').textContent = `의정부시 ${a.dong} ${a.jibun}` + (a.road ? ` · ${a.road} ${a.roadNo}`.trim() : '');
+  const ppy = mean(S.t12.map(x => x.p / x.a * PY));
+  const tAvg = mean(S.t12.map(x => x.p)), jAvg = mean(S.j12.map(x => x.dep));
+  const ratio = tAvg && jAvg ? (jAvg / tAvg * 100) : 0;
+  const maxT = S.t.reduce((m, x) => !m || x.p > m.p ? x : m, null);
+  const rank = (() => { const c = {}; T.filter(x => x.k >= addM(LATEST, -11)).forEach(x => c[x.s] = (c[x.s] || 0) + 1); const arr = Object.entries(c).sort((x, y) => y[1] - x[1]); const i = arr.findIndex(e => e[0] === a.seq); return i < 0 ? '-' : `${i + 1}위 / ${arr.length}개`; })();
+  $('#dKpi').innerHTML = [
+    ['최근12개월 매매 평균', tAvg ? fmtP(tAvg) : '-'], ['평(3.3㎡)당 매매가', ppy ? fmtP(ppy) : '-'],
+    ['최근12개월 전세 평균', jAvg ? fmtP(jAvg) : '-'], ['전세가율', ratio ? ratio.toFixed(1) + '%' : '-'],
+    ['매매 거래량(12개월)', S.t12.length + '건'], ['역대 최고 매매가', maxT ? `${fmtP(maxT.p)} (${fmtYM(maxT.k)})` : '-']
+  ].map(([k, v]) => `<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join('');
+  const x = INFO[a.name] || {};
+  const row = (k, v, na) => `<div class="${v ? '' : 'na'}"><span>${k}</span><b>${esc(v || na || '정보 미연동')}</b></div>`;
+  const areas = [...new Set(S.t.concat(S.j, S.w).map(z => Math.round(z.a)))].sort((p, q) => p - q);
+  const floors = S.t.concat(S.j, S.w).map(z => z.f).filter(f => f > 0);
+  $('#dInfo').innerHTML = [
+    row('준공연도(사용승인)', a.built ? `${a.built}년 (${age}년차)` : ''),
+    row('입주일', x.moveIn, a.built ? `${a.built}년 (준공 기준)` : ''),
+    row('세대수', x.households ? x.households.toLocaleString() + '세대' : ''),
+    row('주차대수', x.parking ? x.parking.toLocaleString() + '대' + (x.households ? ` (세대당 ${(x.parking / x.households).toFixed(2)}대)` : '') : ''),
+    row('관리비', x.mgmtFee),
+    row('커뮤니티 시설', x.community),
+    row('난방 / 시공사', [x.heating, x.builder].filter(Boolean).join(' / ')),
+    row('거래된 전용면적', areas.length ? areas.join('·') + '㎡' : ''),
+    row('거래 확인 층 범위', floors.length ? `${Math.min(...floors)}~${Math.max(...floors)}층` : ''),
+    row('의정부 매매 거래량 순위', rank),
+    row('도로명주소', a.road ? `${a.road} ${a.roadNo}`.trim() : ''),
+    row('지번주소', `${a.dong} ${a.jibun}`)
+  ].join('');
+  $('#dInfoNote').textContent = Object.keys(x).length ? '' : '※ 세대수·주차·관리비·커뮤니티는 공동주택 단지정보 API(활용신청 필요) 또는 apt_info.js 입력 시 표시됩니다.';
+  // 평형별
+  const byA = {};
+  [['t', S.t12], ['j', S.j12], ['w', S.w12]].forEach(([k, arr]) => arr.forEach(z => { const r = Math.round(z.a); (byA[r] = byA[r] || {t: [], j: [], w: []})[k].push(z); }));
+  $('#dTypes').innerHTML = `<tr><th>전용㎡(평)</th><th class="n">매매 평균</th><th class="n">전세 평균</th><th class="n">전세가율</th><th class="n">월세(보/월)</th><th class="n">건수</th></tr>` +
+    Object.keys(byA).sort((p, q) => p - q).map(r => { const g = byA[r], t = mean(g.t.map(z => z.p)), j = mean(g.j.map(z => z.dep)), wd = mean(g.w.map(z => z.dep)), wm = mean(g.w.map(z => z.m));
+      return `<tr><td><b>${r}㎡</b> (${pyeong(r)}평)</td><td class="n">${t ? fmtP(t) : '-'}</td><td class="n">${j ? fmtP(j) : '-'}</td><td class="n">${t && j ? (j / t * 100).toFixed(0) + '%' : '-'}</td><td class="n">${g.w.length ? fmtP(wd) + ' / ' + Math.round(wm) : '-'}</td><td class="n">${g.t.length}/${g.j.length}/${g.w.length}</td></tr>`; }).join('') || '<tr><td>최근 12개월 거래 없음</td></tr>';
+  // 차트
+  const ks = []; for (let k = addM(LATEST, -35); k <= LATEST; k = addM(k, 1)) ks.push(k);
+  const ser = arr => ks.map(k => { const v = arr.filter(z => z.k === k); return v.length ? Math.round(mean(v.map(z => z.v))) : null; });
+  const ds = [{label: '매매 평균', data: ser(S.t.map(z => ({k: z.k, v: z.p}))), borderColor: '#d33a3a', backgroundColor: '#d33a3a'}, {label: '전세 평균', data: ser(S.j.map(z => ({k: z.k, v: z.dep}))), borderColor: '#2f6fd0', backgroundColor: '#2f6fd0'}];
+  if (dChart) dChart.destroy();
+  dChart = new Chart($('#dChart'), {type: 'line', data: {labels: ks.map(fmtYM), datasets: ds.map(d => ({...d, spanGaps: true, tension: .25, pointRadius: 3, borderWidth: 2}))}, options: {maintainAspectRatio: false, plugins: {tooltip: {callbacks: {label: c => `${c.dataset.label}: ${fmtP(c.parsed.y)}`}}}, scales: {y: {ticks: {callback: v => fmtP(v)}}}}});
+  renderRecent(a);
+}
+function renderRecent(a) {
+  const arr = SETS[dType].filter(x => x.s === a.seq).sort((p, q) => q.k - p.k || q.d - p.d).slice(0, 40);
+  $('#dRecent').innerHTML = `<tr><th>거래일</th><th class="n">전용(㎡/평)</th><th class="n">층</th><th class="n">${dType === 'wolse' ? '보증금 / 월세(만원)' : dType === 'trade' ? '매매가' : '전세가'}</th>${dType === 'trade' ? '<th>거래유형</th>' : ''}</tr>` +
+    (arr.map(x => `<tr><td>${fmtYM(x.k)}.${String(x.d).padStart(2, '0')}</td><td class="n">${x.a.toFixed(1)} / ${pyeong(x.a)}</td><td class="n">${x.f}</td><td class="n"><b>${priceTxt(x, dType)}</b></td>${dType === 'trade' ? `<td>${esc(x.g)}</td>` : ''}</tr>`).join('') || '<tr><td>거래 내역이 없습니다.</td></tr>');
+}
+bindTabs('#dTabs', t => { dType = t; if (cur) renderRecent(A[cur]); });
+
+/* ---------- ⑥⑦ 인프라 & 상권 (Overpass) ---------- */
+const MIRRORS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+async function overpass(q) {
+  const key = 'op:' + q; const c = localStorage.getItem(key);
+  if (c) try { return JSON.parse(c); } catch (e) {}
+  for (const m of MIRRORS) {
+    try {
+      const r = await fetch(m, {method: 'POST', body: 'data=' + encodeURIComponent(q), headers: {'Content-Type': 'application/x-www-form-urlencoded'}, signal: AbortSignal.timeout(9000)});
+      if (!r.ok) continue;
+      const j = await r.json();
+      try { localStorage.setItem(key, JSON.stringify(j)); } catch (e) {}
+      return j;
+    } catch (e) {}
+  }
+  throw new Error('overpass');
+}
+const dist = (a, b, c, d) => { const R = 6371000, r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const fd = m => m >= 1000 ? (m / 1000).toFixed(1) + 'km' : Math.round(m) + 'm';
+const walk = m => Math.max(1, Math.round(m * 1.25 / 67)) + '분';
+const pt = e => e.center ? [e.center.lat, e.center.lon] : [e.lat, e.lon];
+const INF = [
+  ['지하철·전철역', '#c0392b', t => t.railway === 'station' || t.railway === 'subway_entrance' || t.station === 'subway' || t.public_transport === 'station' && t.railway],
+  ['버스정류장', '#e67e22', t => t.highway === 'bus_stop'],
+  ['마트·편의점', '#27ae60', t => /supermarket|convenience|department_store|mall/.test(t.shop || '') || t.amenity === 'marketplace'],
+  ['초등학교', '#2980b9', t => t.amenity === 'school' && /초등/.test(t.name || '')],
+  ['중·고등학교', '#3498db', t => t.amenity === 'school' && !/초등/.test(t.name || '')],
+  ['유치원·어린이집', '#5dade2', t => t.amenity === 'kindergarten' || t.amenity === 'childcare'],
+  ['학원', '#8e44ad', t => /academy|language_school|music_school|tutoring/.test(t.amenity || '') || t.office === 'educational_institution' || /학원/.test(t.name || '')],
+  ['대학교', '#1a5276', t => /university|college/.test(t.amenity || '')],
+  ['병원·의원', '#e74c3c', t => /hospital|clinic|doctors/.test(t.amenity || '') || t.healthcare === 'hospital'],
+  ['약국', '#16a085', t => t.amenity === 'pharmacy'],
+  ['공원·놀이터', '#2ecc71', t => /^(park|playground|garden)$/.test(t.leisure || '')],
+  ['은행·관공서', '#7f8c8d', t => /bank|post_office|police|fire_station|townhall|library/.test(t.amenity || '')]
+];
+const COM = [
+  ['음식점', '#d35400', t => /restaurant|fast_food|food_court/.test(t.amenity || '')],
+  ['카페·디저트', '#a0522d', t => /cafe|ice_cream/.test(t.amenity || '') || /bakery|pastry|coffee|confectionery/.test(t.shop || '')],
+  ['주점', '#6c3483', t => /bar|pub/.test(t.amenity || '')],
+  ['편의점·마트', '#27ae60', t => /convenience|supermarket|greengrocer|butcher|seafood/.test(t.shop || '')],
+  ['미용·뷰티', '#e84393', t => /hairdresser|beauty|cosmetics|massage/.test(t.shop || '')],
+  ['학원·교육', '#8e44ad', t => /academy|language_school|music_school|tutoring/.test(t.amenity || '') || /학원/.test(t.name || '')],
+  ['병원·약국', '#e74c3c', t => /clinic|doctors|dentist|pharmacy|hospital/.test(t.amenity || '')],
+  ['헬스·여가', '#16a085', t => /fitness|sports_centre/.test(t.leisure || '') || /cinema|karaoke_box/.test(t.amenity || '')],
+  ['의류·생활', '#2980b9', t => /clothes|shoes|bag|variety_store|laundry|dry_cleaning|florist|stationery|electronics|mobile_phone|optician|copyshop/.test(t.shop || '')],
+  ['기타 상점', '#7f8c8d', t => !!t.shop]
+];
+
+const FB = [['지하철역',{railway:'station'}],['버스정류장',{highway:'bus_stop'}],['마트',{shop:'supermarket'}],['편의점',{shop:'convenience'}],['초등학교',{amenity:'school'}],['중학교',{amenity:'school'}],['고등학교',{amenity:'school'}],['유치원',{amenity:'kindergarten'}],['학원',{amenity:'academy'}],['병원',{amenity:'hospital'}],['의원',{amenity:'clinic'}],['약국',{amenity:'pharmacy'}],['공원',{leisure:'park'}],['은행',{amenity:'bank'}],['음식점',{amenity:'restaurant'}],['카페',{amenity:'cafe'}],['미용실',{shop:'hairdresser'}],['헬스장',{leisure:'fitness_centre'}]];
+async function nominatimFallback(a, id) {
+  const [la, ln] = posOf(a), dl = 0.02, dn = 0.026, vb = `${ln - dn},${la + dl},${ln + dn},${la - dl}`, out = [];
+  for (const [q, tags] of FB) {
+    if (id !== reqId) return out;
+    const key = 'nm:' + q + vb; let r = null; const c = localStorage.getItem(key);
+    if (c) r = JSON.parse(c); else { try { r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=25&bounded=1&countrycodes=kr&viewbox=${vb}&q=${encodeURIComponent(q)}`)).json(); localStorage.setItem(key, JSON.stringify(r)); } catch (e) { r = []; } await new Promise(z => setTimeout(z, 1100)); }
+    r.forEach(x => out.push({lat: +x.lat, lon: +x.lon, tags: {...tags, name: x.name || x.display_name.split(',')[0]}}));
+  }
+  if (!out.length) throw new Error('none');
+  return out;
+}
+const STN = [['녹양',37.7599,127.0426],['가능',37.7488,127.0443],['의정부',37.7385,127.0459],['회룡',37.7207,127.0476],['망월사',37.7077,127.0474]];
+const hidden = new Set(); let lastInfra = null, lastComm = null, reqId = 0;
+async function loadInfra(a) {
+  const id = ++reqId, [la, ln] = posOf(a);
+  poiLayer.clearLayers(); if (circle) map.removeLayer(circle);
+  circle = L.circle([la, ln], {radius: 700, color: '#1f5f3a', weight: 1, fillOpacity: .03}).addTo(map);
+  $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">주변 정보를 불러오는 중…</div>'; $('#retry').style.display = 'none';
+  const qi = `[out:json][timeout:40];(nwr(around:1500,${la},${ln})[railway~"^(station|subway_entrance)$"];nwr(around:800,${la},${ln})[highway=bus_stop];nwr(around:1500,${la},${ln})[shop~"^(supermarket|convenience|department_store|mall)$"];nwr(around:1500,${la},${ln})[amenity~"^(school|kindergarten|childcare|university|college|hospital|clinic|doctors|pharmacy|bank|post_office|police|fire_station|townhall|library|marketplace|academy|language_school|music_school)$"];nwr(around:1500,${la},${ln})[leisure~"^(park|playground)$"][name];);out center tags 1200;`;
+  const qc = `[out:json][timeout:40];(nwr(around:700,${la},${ln})[shop];nwr(around:700,${la},${ln})[amenity~"^(restaurant|cafe|fast_food|food_court|bar|pub|ice_cream|cinema|karaoke_box|clinic|dentist|doctors|pharmacy|academy|language_school|music_school)$"];nwr(around:700,${la},${ln})[leisure~"^(fitness_centre|sports_centre)$"];);out center tags 1500;`;
+  try {
+    const [ri, rc] = [await overpass(qi), await overpass(qc)];
+    if (id !== reqId) return;
+    lastInfra = ri.elements; lastComm = rc.elements; renderInfra(a);
+  } catch (e) {
+    if (id !== reqId) return;
+    try { $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">Overpass 서버 응답 없음 → 대체 검색(Nominatim)으로 불러오는 중… (약 20초, 정확도 낮음)</div>';
+      const els = await nominatimFallback(a, id); if (id !== reqId) return;
+      lastInfra = lastComm = els; renderInfra(a); return; } catch (e2) {}
+    if (id !== reqId) return;
+    $('#infra').innerHTML = $('#comm').innerHTML = '<div class="loading">OpenStreetMap 주변정보 서버(Overpass)에 연결하지 못했습니다. 잠시 후 "다시 불러오기"를 눌러주세요.</div>';
+    $('#retry').style.display = '';
+  }
+}
+$('#retry').onclick = () => cur && loadInfra(A[cur]);
+function classify(els, defs, a) {
+  const [la, ln] = posOf(a), out = defs.map(d => ({n: d[0], c: d[1], items: []}));
+  els.forEach(e => { const t = e.tags || {}, [y, x] = pt(e); if (y == null) return;
+    for (let i = 0; i < defs.length; i++) if (defs[i][2](t)) { out[i].items.push({name: t.name || t['name:ko'] || '(이름없음)', d: dist(la, ln, y, x), p: [y, x], t}); break; } });
+  out.forEach(o => o.items.sort((p, q) => p.d - q.d)); return out;
+}
+function renderInfra(a) {
+  const inf = classify(lastInfra, INF, a), com = classify(lastComm, COM, a);
+  const [sla, sln] = posOf(a);
+  STN.forEach(([nm, y, x]) => { if (!inf[0].items.some(i => i.name.replace(/역$/, '') === nm)) inf[0].items.push({name: nm + '역(1호선)', d: dist(sla, sln, y, x), p: [y, x], t: {railway: 'station'}}); });
+  inf[0].items = inf[0].items.filter(i => i.d <= 4000).sort((p, q) => p.d - q.d);
+  const station = inf[0].items.filter(i => i.t.railway === 'station' || /역$/.test(i.name));
+  $('#infra').innerHTML = inf.map((o, i) => {
+    const list = (i === 0 ? (station.length ? station : o.items) : o.items), uniq = []; const seen = new Set();
+    list.forEach(x => { const k = x.name + (i === 1 ? '' : ''); if (!seen.has(k)) { seen.add(k); uniq.push(x); } });
+    const show = uniq.slice(0, i === 1 ? 4 : 3);
+    return `<div class="ib"><h3><span style="color:${o.c}">● ${o.n}</span><span style="color:#6b7a70;font-weight:400">${uniq.length ? uniq.length + '곳' : ''}</span></h3><ul>${show.map(s => `<li><span>${esc(s.name)}</span><em>${fd(s.d)} · 도보 ${walk(s.d)}</em></li>`).join('') || '<li><em>반경 내 정보 없음</em></li>'}</ul></div>`;
+  }).join('');
+  const tot = com.reduce((s, o) => s + o.items.length, 0), mx = Math.max(1, ...com.map(o => o.items.length));
+  const grade = tot > 250 ? '매우 발달' : tot > 120 ? '발달' : tot > 50 ? '보통' : '한적한 주거지';
+  $('#comm').innerHTML = `<div class="kpis"><div class="kpi"><span>반경 700m 점포·시설 수</span><b>${tot}곳</b></div><div class="kpi"><span>상권 활성도</span><b>${grade}</b></div><div class="kpi"><span>가장 많은 업종</span><b>${tot ? esc(com.slice().sort((p, q) => q.items.length - p.items.length)[0].n) : '-'}</b></div></div>
+  <div class="chips">${com.map((o, i) => `<span class="chip ${hidden.has(o.n) ? 'off' : ''}" data-n="${o.n}"><i style="background:${o.c}"></i>${o.n} ${o.items.length}</span>`).join('')}</div>
+  <div class="bars">${com.map(o => `<div class="row"><span>${o.n}</span><div class="bar" style="width:${o.items.length / mx * 60}%;background:${o.c}"></div><b>${o.items.length}</b></div>`).join('')}</div>
+  <p class="note">업종 칩을 눌러 지도 표시를 켜고 끌 수 있습니다. OSM에 등록된 점포 기준이라 실제보다 적을 수 있습니다.</p>`;
+  document.querySelectorAll('#comm .chip').forEach(c => c.onclick = () => { hidden.has(c.dataset.n) ? hidden.delete(c.dataset.n) : hidden.add(c.dataset.n); c.classList.toggle('off'); drawPOI(inf, com); });
+  drawPOI(inf, com);
+}
+function drawPOI(inf, com) {
+  poiLayer.clearLayers();
+  const add = (o, r) => { if (hidden.has(o.n)) return; o.items.slice(0, 120).forEach(s => L.circleMarker(s.p, {radius: r, color: o.c, fillColor: o.c, fillOpacity: .8, weight: 1}).bindTooltip(`${esc(s.name)} · ${o.n} · ${fd(s.d)}`).addTo(poiLayer)); };
+  inf.forEach(o => add(o, 5)); com.forEach(o => add(o, 3));
+}
+
+/* ---------- ③ 변동률 ---------- */
+let cType = 'trade', cChart = null;
+const mk = k => `${Math.floor(k / 100)}-${String(k % 100).padStart(2, '0')}`, fromMk = v => { const [y, m] = v.split('-'); return +y * 100 + +m; };
+const minK = Math.min(...T.map(x => x.k)), maxK = LATEST;
+$('#cFrom').min = $('#cTo').min = mk(minK); $('#cFrom').max = $('#cTo').max = mk(maxK);
+$('#cFrom').value = mk(addM(maxK, -11)); $('#cTo').value = mk(maxK);
+const unit = (x, type) => type === 'trade' ? x.p / x.a : type === 'jeonse' ? x.dep / x.a : x.m / x.a;   // 만원/㎡
+function renderChange() {
+  let f = fromMk($('#cFrom').value), t = fromMk($('#cTo').value); if (!f || !t) return; if (f > t) [f, t] = [t, f];
+  const span = (Math.floor(t / 100) - Math.floor(f / 100)) * 12 + t % 100 - f % 100 + 1, n = Math.max(1, Math.min(3, Math.floor(span / 2)));
+  const s1 = f, e1 = addM(f, n - 1), s2 = addM(t, -(n - 1)), e2 = t;
+  const lab = {trade: '매매 ㎡당가', jeonse: '전세 ㎡당가', wolse: '㎡당 월세'};
+  // KPI
+  $('#cKpi').innerHTML = ['trade', 'jeonse', 'wolse'].map(ty => { const a = mean(SETS[ty].filter(x => x.k >= s1 && x.k <= e1).map(x => unit(x, ty))), b = mean(SETS[ty].filter(x => x.k >= s2 && x.k <= e2).map(x => unit(x, ty))), c = a ? (b / a - 1) * 100 : null;
+    return `<div class="kpi"><span>의정부 전체 ${ {trade: '매매', jeonse: '전세', wolse: '월세'}[ty]}</span><b class="${c > 0 ? 'up' : 'dn'}">${c == null ? '-' : (c > 0 ? '▲ ' : '▼ ') + Math.abs(c).toFixed(1) + '%'}</b></div>`; }).join('');
+  // 차트(월별 지수=선택기간 시작월 100)
+  const ks = []; for (let k = f; k <= t; k = addM(k, 1)) ks.push(k);
+  const sets = [['trade', '매매', '#d33a3a'], ['jeonse', '전세', '#2f6fd0'], ['wolse', '월세', '#e08a1e']].map(([ty, nm, col]) => {
+    const vals = ks.map(k => { const v = SETS[ty].filter(x => x.k === k).map(x => unit(x, ty)); return v.length ? mean(v) : null; });
+    const base = vals.find(v => v) || 1; return {label: nm, data: vals.map(v => v && +(v / base * 100).toFixed(1)), borderColor: col, backgroundColor: col, spanGaps: true, tension: .25, pointRadius: 2, borderWidth: 2};
+  });
+  if (cChart) cChart.destroy();
+  cChart = new Chart($('#cChart'), {type: 'line', data: {labels: ks.map(fmtYM), datasets: sets}, options: {maintainAspectRatio: false, plugins: {title: {display: true, text: '월별 ㎡당 가격 지수 (시작월=100)'}}}});
+  // 단지별
+  const rows = [];
+  D.apts.forEach(a => { const g = SETS[cType].filter(x => x.s === a.seq), p = g.filter(x => x.k >= s1 && x.k <= e1).map(x => unit(x, cType)), q = g.filter(x => x.k >= s2 && x.k <= e2).map(x => unit(x, cType));
+    if (p.length >= 1 && q.length >= 1) { const A1 = mean(p), B1 = mean(q); rows.push({a, A1, B1, c: (B1 / A1 - 1) * 100, n1: p.length, n2: q.length}); } });
+  rows.sort((x, y) => y.c - x.c);
+  const row = (r, i) => `<tr class="click" data-s="${esc(r.a.seq)}"><td>${i}</td><td><b>${esc(r.a.name)}</b> <small style="color:#6b7a70">${esc(r.a.dong)}</small></td><td class="n">${(r.A1 * PY).toFixed(0).replace(/\B(?=(\d{3})+$)/g, ',')} → ${(r.B1 * PY).toFixed(0).replace(/\B(?=(\d{3})+$)/g, ',')}</td><td class="n ${r.c > 0 ? 'up' : 'dn'}">${r.c > 0 ? '▲' : '▼'} ${Math.abs(r.c).toFixed(1)}%</td><td class="n">${r.n1}/${r.n2}</td></tr>`;
+  const up = rows.filter(r => r.c > 0).slice(0, 10), dn = rows.slice().reverse().filter(r => r.c < 0).slice(0, 10);
+  $('#cTbl').innerHTML = `<tr><th colspan="5">${lab[cType]} 변동률 · 상승 TOP10 / 하락 TOP10 (평당 만원 기준)</th></tr><tr><th>#</th><th>단지</th><th class="n">평당(전→후)</th><th class="n">변동률</th><th class="n">건수</th></tr>` +
+    up.map((r, i) => row(r, i + 1)).join('') + `<tr><th colspan="5">▼ 하락</th></tr>` + (dn.map((r, i) => row(r, i + 1)).join('') || '<tr><td colspan="5">하락 단지 없음</td></tr>');
+  document.querySelectorAll('#cTbl tr.click').forEach(tr => tr.onclick = () => selectApt(tr.dataset.s));
+  $('#cNote').textContent = `비교 방식: 기간 초반(${fmtYM(s1)}~${fmtYM(e1)}) 평균 대비 후반(${fmtYM(s2)}~${fmtYM(e2)}) 평균 ㎡당 가격. 양쪽 구간에 거래가 있는 ${rows.length}개 단지 대상. 월세는 월세액 기준(보증금 미반영).`;
+}
+['#cFrom', '#cTo'].forEach(s => $(s).onchange = renderChange);
+bindTabs('#cTabs', t => { cType = t; renderChange(); });
+
+/* ---------- ④ 연식별 ---------- */
+let ageT = 5;
+function renderAge() {
+  const yr = new Date().getFullYear(), from = addM(LATEST, -11);
+  const list = D.apts.filter(a => a.built).map(a => ({a, age: yr - a.built})).filter(({age}) => ageT === 99 ? age >= 15 : age <= ageT && (ageT === 5 ? true : age > ageT - 5));
+  const lbl = {5: '준공 5년 이내', 10: '준공 6~10년', 15: '준공 11~15년', 99: '준공 15년 이상'}[ageT];
+  const rows = list.map(({a, age}) => { const t = T.filter(x => x.s === a.seq && x.k >= from), j = J.filter(x => x.s === a.seq && x.k >= from);
+    return {a, age, n: t.length, ppy: mean(t.map(x => x.p / x.a * PY)), j: mean(j.map(x => x.dep / x.a * PY))}; }).sort((x, y) => y.n - x.n || x.age - y.age);
+  $('#ageSub').textContent = `${lbl} · ${rows.length}개 단지 (거래량순, 최근 12개월 평당가)`;
+  $('#ageTbl').innerHTML = `<tr><th>단지</th><th>동</th><th class="n">준공</th><th class="n">연차</th><th class="n">매매 거래(12개월)</th><th class="n">평당 매매가</th><th class="n">평당 전세가</th></tr>` +
+    rows.map(r => `<tr class="click" data-s="${esc(r.a.seq)}"><td><b>${esc(r.a.name)}</b></td><td>${esc(r.a.dong)}</td><td class="n">${r.a.built}</td><td class="n">${r.age}년</td><td class="n">${r.n}</td><td class="n">${r.ppy ? fmtP(r.ppy) : '-'}</td><td class="n">${r.j ? fmtP(r.j) : '-'}</td></tr>`).join('');
+  document.querySelectorAll('#ageTbl tr.click').forEach(tr => tr.onclick = () => { selectApt(tr.dataset.s); $('#detail').scrollIntoView({behavior: 'smooth'}); });
+}
+bindTabs('#ageTabs', t => { ageT = +t; renderAge(); });
+
+/* ---------- 시작 ---------- */
+renderChange(); renderAge();
+const first = renderTop()[0];
+selectApt(first ? first.x.s : D.apts[0].seq);
+</script>
+</body>
+</html>
