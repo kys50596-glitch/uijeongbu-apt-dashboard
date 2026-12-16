@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포천시 어룡동 240-1, 240-2 토지 브리핑</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2733;--mut:#6b7785;--pri:#1f6f5c;--pri2:#e6f2ee;--line:#e3e8ec;--warn:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:20px 28px}header h1{margin:0;font-size:24px}header p{margin:6px 0 0;opacity:.85;font-size:14px}
+main{max-width:1280px;margin:0 auto;padding:20px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{margin:0 0 12px;font-size:16px}
+.grid{display:grid;gap:16px}.g2{grid-template-columns:1fr 1fr}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:860px){.g2,.g4{grid-template-columns:1fr 1fr}}@media(max-width:560px){.g2,.g4{grid-template-columns:1fr}}
+.kpi .v{font-size:26px;font-weight:700;color:var(--pri)}.kpi .l{color:var(--mut);font-size:13px;margin-top:2px}
+#map{height:420px;border-radius:8px}
+.info{display:grid;grid-template-columns:90px 1fr;gap:8px 10px;align-items:center;font-size:14px}
+.info label{color:var(--mut)}input,select{border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:inherit;width:100%;background:#fff}
+.hint{font-size:12px;color:var(--mut);margin-top:8px;line-height:1.5}.warn{color:var(--warn)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.links a{font-size:13px;padding:6px 10px;border-radius:6px;background:var(--pri2);color:var(--pri);text-decoration:none}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.filters div{min-width:130px}.filters label{display:block;font-size:12px;color:var(--mut);margin-bottom:3px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{background:#f8fafb;position:sticky;top:0;cursor:pointer}td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}
+.scroll{max-height:380px;overflow:auto}.est{font-size:15px;line-height:1.8}.est b{color:var(--pri);font-size:20px}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 20px 30px;line-height:1.6}
+.print-note{display:none}
+@page{size:A4;margin:10mm}
+.pbtn{position:fixed;right:18px;bottom:18px;background:var(--pri);color:#fff;border:0;border-radius:24px;padding:12px 20px;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 2px 8px #0003}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}header{padding:10px 16px}.filters,.links,.pbtn,.hint.warn{display:none}.print-note{display:block}body{background:#fff;font-size:12px}main{padding:8px;gap:10px;max-width:none}
+.card{break-inside:avoid;padding:10px}.scroll{max-height:none;overflow:visible}#map{height:300px}.grid.g2{grid-template-columns:1fr 1fr}.grid.g4{grid-template-columns:repeat(4,1fr)}
+.kpi .v{font-size:20px}th{position:static}#tb tr:nth-child(n+31){display:none}.card canvas{max-height:200px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>포천시 어룡동 240-1, 240-2</h1>
+  <p>토지 실거래 시세 브리핑 · 국토교통부 실거래가(공공데이터포털) 기준 · 데이터 갱신일 <span id="upd"></span></p>
+</header>
+<main>
+  <section class="grid g2">
+    <div class="card">
+      <h2>📍 위치</h2>
+      <div id="map"></div>
+      <div class="hint">⚠ 지도 마커는 <b>어룡동 중심 부근(대략)</b>입니다. 정확한 필지 위치는 마커를 끌어 맞추면 이 브라우저에 저장됩니다. 아래 버튼으로 지적도 확인도 가능합니다.</div>
+      <div class="links">
+        <a target="_blank" href="https://map.kakao.com/?q=%ED%8F%AC%EC%B2%9C%EC%8B%9C%20%EC%96%B4%EB%A3%A1%EB%8F%99%20240-1">카카오맵</a>
+        <a target="_blank" href="https://map.naver.com/p/search/%ED%8F%AC%EC%B2%9C%EC%8B%9C%20%EC%96%B4%EB%A3%A1%EB%8F%99%20240-1">네이버지도</a>
+        <a target="_blank" href="https://www.eum.go.kr/web/am/amMain.jsp">토지이음(용도지역)</a>
+        <a target="_blank" href="https://www.vworld.kr/">브이월드(지적도)</a>
+        <a target="_blank" href="https://www.realtyprice.kr/">공시지가 열람</a>
+      </div>
+    </div>
+    <div class="card">
+      <h2>📋 대상 토지 정보 <span style="font-weight:400;color:var(--mut);font-size:12px">(직접 입력 · 자동 저장)</span></h2>
+      <div class="info">
+        <label>소재지</label><div>경기도 포천시 어룡동 240-1, 240-2</div>
+        <label>지목</label><input data-k="jimok" placeholder="예: 대 / 전 / 답">
+        <label>면적(㎡)</label><input data-k="area" type="number" placeholder="240-1 + 240-2 합계" id="inArea">
+        <label>용도지역</label><input data-k="use" placeholder="토지이음에서 확인">
+        <label>공시지가</label><input data-k="gongsi" placeholder="원/㎡">
+        <label>매도 희망가</label><input data-k="ask" type="number" placeholder="만원" id="inAsk">
+        <label>특이사항</label><input data-k="memo" placeholder="도로 접면, 경사, 건물 유무 등">
+      </div>
+      <div class="hint warn">지목·면적·용도지역은 공공 API로 조회되지 않아 토지대장/토지이음 확인 후 입력하세요. 입력하면 아래 시세 분석에 자동 반영됩니다.</div>
+      <div class="est" id="est" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>🔎 비교 거래 조건 (어룡동 · 최근 5년)</h2>
+    <div class="filters">
+      <div><label>지목</label><select id="fJimok"></select></div>
+      <div><label>용도지역</label><select id="fUse"></select></div>
+      <div><label>기간</label><select id="fYears"><option value="1">최근 1년</option><option value="2">최근 2년</option><option value="3">최근 3년</option><option value="5" selected>최근 5년</option></select></div>
+      <div><label>면적 범위(㎡)</label><select id="fSize"><option value="0">전체</option><option value="1">~300</option><option value="2">300~1,000</option><option value="3">1,000~3,000</option><option value="4">3,000~</option></select></div>
+      <div><label><input type="checkbox" id="fShare" checked style="width:auto"> 지분거래 제외</label></div>
+    </div>
+  </section>
+
+  <section class="grid g4">
+    <div class="card kpi"><div class="v" id="kN">-</div><div class="l">비교 거래 건수</div></div>
+    <div class="card kpi"><div class="v" id="kMed">-</div><div class="l">평당 중위가격(만원)</div></div>
+    <div class="card kpi"><div class="v" id="kRange">-</div><div class="l">평당 하위25~상위25%(만원)</div></div>
+    <div class="card kpi"><div class="v" id="kLast">-</div><div class="l">최근 거래일</div></div>
+  </section>
+
+  <section class="grid g2">
+    <div class="card"><h2>📈 연도별 평당 중위가격(만원)</h2><canvas id="cYear" height="220"></canvas></div>
+    <div class="card"><h2>🧱 용도지역별 평당 중위가격(만원) <span style="font-weight:400;color:var(--mut);font-size:12px">· 선택한 용도지역 강조, 3건 이상만 표시</span></h2><canvas id="cUse" height="220"></canvas></div>
+  </section>
+
+  <section class="card">
+    <h2>🧾 실거래 내역 <span id="cnt" style="font-weight:400;color:var(--mut);font-size:12px"></span></h2>
+    <div class="scroll"><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="hint print-note">인쇄본에는 최근 30건만 표시됩니다. 화면에서는 전체 내역을 볼 수 있습니다.</div><div class="hint">지번은 개인정보 보호로 일부 가려져(예: 2**) 제공되며 정확한 필지 매칭은 불가합니다. 대상 토지와 같은 지목·용도지역·면적대 거래를 비교 사례로 활용하세요.</div>
+  </section>
+</main>
+<button class="pbtn" onclick="window.print()">🖨 인쇄 / PDF 저장</button>
+<footer>
+  이편한세상녹양역 부동산 · 김시윤 공인중개사 · 031-873-5454 / 010-3364-5121<br>
+  본 자료는 국토교통부 실거래 신고 자료를 가공한 참고용이며, 실제 거래가는 개별 조건에 따라 달라질 수 있습니다. 투자 판단의 책임은 본인에게 있습니다.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const D=/*DATA*/null;
+const PY=3.305785;
+const $=s=>document.querySelector(s);
+const ST=(()=>{try{localStorage.getItem('x');return localStorage}catch(e){const m={};return{getItem:k=>m[k]||null,setItem:(k,v)=>{m[k]=v}}}})();
+$('#upd').textContent=D.updated;
+// rows: [jibun,jimok,use,area,amount,y,m,d,gbn,share]
+const rows=D.rows.map(r=>({jibun:r[0],jimok:r[1],use:r[2],area:r[3],amt:r[4],y:r[5],m:r[6],d:r[7],gbn:r[8],share:!!r[9],
+  pp:Math.round(r[4]/(r[3]/PY)),date:`${r[5]}-${String(r[6]).padStart(2,'0')}-${String(r[7]).padStart(2,'0')}`}));
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y);if(!s.length)return 0;const i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.min(l+1,s.length-1)]-s[l])*(i-l)};
+const fmt=n=>Math.round(n).toLocaleString();
+// ---- 지도
+const KEY='eoryongPos';
+let pos=JSON.parse(ST.getItem(KEY)||'null')||[37.8862,127.1756];
+if(typeof L==='undefined'){$('#map').innerHTML='<div class="hint" style="padding:20px">지도를 불러오지 못했습니다(인터넷 연결 확인).</div>'}
+const map=typeof L==='undefined'?null:L.map('map').setView(pos,15);
+if(map){
+L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+const mk=L.marker(pos,{draggable:true}).addTo(map).bindPopup('<b>어룡동 240-1, 240-2</b><br>위치 대략 · 끌어서 조정').openPopup();
+mk.on('dragend',()=>{const p=mk.getLatLng();ST.setItem(KEY,JSON.stringify([p.lat,p.lng]))});
+L.circle(pos,{radius:1000,color:'#1f6f5c',fillOpacity:.05,weight:1}).addTo(map);
+}
+// ---- 입력 저장
+const S=Object.assign({jimok:'답',area:'4792',ask:'188500',use:'계획관리지역'},JSON.parse(ST.getItem('eoryongInfo')||'{}'));
+document.querySelectorAll('[data-k]').forEach(e=>{e.value=S[e.dataset.k]||'';e.oninput=()=>{S[e.dataset.k]=e.value;ST.setItem('eoryongInfo',JSON.stringify(S));render()}});
+// ---- 필터
+const uniq=k=>[...new Set(rows.map(r=>r[k]))].sort();
+const fill=(id,list)=>{$(id).innerHTML='<option value="">전체</option>'+list.map(x=>`<option>${x}</option>`).join('')};
+fill('#fJimok',uniq('jimok'));$('#fJimok').value='답';fill('#fUse',uniq('use'));$('#fUse').value='계획관리지역';
+['#fJimok','#fUse','#fYears','#fSize','#fShare'].forEach(s=>$(s).onchange=render);
+const sizeOk=(a,k)=>k==0||(k==1&&a<300)||(k==2&&a>=300&&a<1000)||(k==3&&a>=1000&&a<3000)||(k==4&&a>=3000);
+let sortK='date',sortD=-1,charts={};
+const COLS=[['date','거래일'],['jimok','지목'],['use','용도지역'],['jibun','지번'],['area','면적㎡'],['amt','거래금액(만원)'],['pp','평당(만원)'],['gbn','구분']];
+$('#th').innerHTML=COLS.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('');
+document.querySelectorAll('th').forEach(t=>t.onclick=()=>{const k=t.dataset.k;sortD=sortK==k?-sortD:-1;sortK=k;render()});
+function render(){
+  const cut=new Date();cut.setFullYear(cut.getFullYear()-(+$('#fYears').value));const cs=cut.toISOString().slice(0,10);
+  const f=rows.filter(r=>(!$('#fJimok').value||r.jimok==$('#fJimok').value)&&(!$('#fUse').value||r.use==$('#fUse').value)&&
+    r.date>=cs&&sizeOk(r.area,+$('#fSize').value)&&!($('#fShare').checked&&r.share));
+  const pp=f.map(r=>r.pp);
+  $('#kN').textContent=f.length;$('#kMed').textContent=f.length?fmt(q(pp,.5)):'-';
+  $('#kRange').textContent=f.length?`${fmt(q(pp,.25))}~${fmt(q(pp,.75))}`:'-';
+  $('#kLast').textContent=f.length?f.map(r=>r.date).sort().pop():'-';
+  // 추정
+  const A=+S.area,ask=+S.ask;let h='';
+  if(A&&f.length){const py=A/PY;h=`대상 면적 <b>${fmt(py)}평</b> 기준 참고 시세<br><b>${fmt(py*q(pp,.25))}</b>~<b>${fmt(py*q(pp,.75))}</b> 만원 <span style="color:var(--mut);font-size:13px">(중위 ${fmt(py*q(pp,.5))}만원)</span>`;
+    if(ask){const ap=ask/py;h+=`<br>희망가 평당 <b>${fmt(ap)}</b>만원 → 중위 대비 <b>${(ap/q(pp,.5)*100-100).toFixed(0)}%</b>`}}
+  else h='<span style="color:var(--mut);font-size:13px">면적을 입력하면 참고 시세 범위가 계산됩니다.</span>';
+  $('#est').innerHTML=h;
+  // 차트
+  const base=rows.filter(r=>(!$('#fJimok').value||r.jimok==$('#fJimok').value)&&r.date>=cs&&sizeOk(r.area,+$('#fSize').value)&&!($('#fShare').checked&&r.share));
+  const by=(src,key)=>{const m={};src.forEach(r=>(m[r[key]]=m[r[key]]||[]).push(r.pp));return Object.entries(m).sort()};
+  const draw=(id,src,key,type,minN)=>{const e=by(src,key).filter(x=>x[1].length>=minN);if(typeof Chart==='undefined')return;charts[id]&&charts[id].destroy();
+    const sel=$('#fUse').value;
+    charts[id]=new Chart($(id),{type,data:{labels:e.map(x=>x[0]+' ('+x[1].length+'건)'),datasets:[{data:e.map(x=>Math.round(q(x[1],.5))),borderColor:'#1f6f5c',backgroundColor:e.map(x=>key=='use'&&sel&&x[0]!=sel?'#b8c9c3':'#1f6f5c')}]},options:{plugins:{legend:{display:false}},scales:{y:{beginAtZero:true}}}})};
+  draw('#cYear',f,'y','line',1);draw('#cUse',base,'use','bar',3);
+  const s=[...f].sort((a,b)=>(a[sortK]>b[sortK]?1:-1)*sortD);
+  $('#cnt').textContent=`(${f.length}건)`;
+  $('#tb').innerHTML=s.map(r=>`<tr><td>${r.date}</td><td>${r.jimok}</td><td>${r.use}</td><td>${r.jibun}</td><td>${r.area.toLocaleString()}</td><td>${r.amt.toLocaleString()}</td><td>${r.pp.toLocaleString()}</td><td>${r.gbn}${r.share?' · 지분':''}</td></tr>`).join('');
+}
+render();
+</script>
+</body>
+</html>
