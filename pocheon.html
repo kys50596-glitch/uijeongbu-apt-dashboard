@@ -59,8 +59,9 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:10px 20px 30px;
         <label>지목</label><input data-k="jimok" placeholder="예: 대 / 전 / 답">
         <label>면적(㎡)</label><input data-k="area" type="number" placeholder="240-1 + 240-2 합계" id="inArea">
         <label>용도지역</label><input data-k="use" placeholder="토지이음에서 확인">
-        <label>공시지가</label><input data-k="gongsi" placeholder="원/㎡">
+        <label>공시지가 합계</label><input data-k="gongsi" type="number" placeholder="만원" id="inGongsi">
         <label>매도 희망가</label><input data-k="ask" type="number" placeholder="만원" id="inAsk">
+        <label>도로 접면</label><input data-k="road" placeholder="예: 중로3류 접합">
         <label>특이사항</label><input data-k="memo" placeholder="도로 접면, 경사, 건물 유무 등">
       </div>
       <div class="hint warn">지목·면적·용도지역은 공공 API로 조회되지 않아 토지대장/토지이음 확인 후 입력하세요. 입력하면 아래 시세 분석에 자동 반영됩니다.</div>
@@ -128,7 +129,7 @@ mk.on('dragend',()=>{const p=mk.getLatLng();ST.setItem(KEY,JSON.stringify([p.lat
 L.circle(pos,{radius:1000,color:'#1f6f5c',fillOpacity:.05,weight:1}).addTo(map);
 }
 // ---- 입력 저장
-const S=Object.assign({jimok:'답',area:'4792',ask:'188500',use:'계획관리지역'},JSON.parse(ST.getItem('eoryongInfo')||'{}'));
+const S=Object.assign({jimok:'답',area:'4792',ask:'188500',use:'계획관리지역',gongsi:'92102',memo:'개발행위 가능한 토지',road:'중로3류 접합 (폭 12~20m 도로)'},JSON.parse(ST.getItem('eoryongInfo')||'{}'));
 document.querySelectorAll('[data-k]').forEach(e=>{e.value=S[e.dataset.k]||'';e.oninput=()=>{S[e.dataset.k]=e.value;ST.setItem('eoryongInfo',JSON.stringify(S));render()}});
 // ---- 필터
 const uniq=k=>[...new Set(rows.map(r=>r[k]))].sort();
@@ -149,9 +150,9 @@ function render(){
   $('#kRange').textContent=f.length?`${fmt(q(pp,.25))}~${fmt(q(pp,.75))}`:'-';
   $('#kLast').textContent=f.length?f.map(r=>r.date).sort().pop():'-';
   // 추정
-  const A=+S.area,ask=+S.ask;let h='';
+  const A=+S.area,ask=+S.ask,gs=+S.gongsi;let h='';
   if(A&&f.length){const py=A/PY;h=`대상 면적 <b>${fmt(py)}평</b> 기준 참고 시세<br><b>${fmt(py*q(pp,.25))}</b>~<b>${fmt(py*q(pp,.75))}</b> 만원 <span style="color:var(--mut);font-size:13px">(중위 ${fmt(py*q(pp,.5))}만원)</span>`;
-    if(ask){const ap=ask/py;h+=`<br>희망가 평당 <b>${fmt(ap)}</b>만원 → 중위 대비 <b>${(ap/q(pp,.5)*100-100).toFixed(0)}%</b>`}}
+    if(ask){const ap=ask/py;h+=`<br>희망가 평당 <b>${fmt(ap)}</b>만원 → 중위 대비 <b>${(ap/q(pp,.5)*100-100).toFixed(0)}%</b>`;if(gs)h+=`<br>공시지가 합계 <b>${fmt(gs)}</b>만원 → 희망가는 공시지가의 <b>${(ask/gs).toFixed(2)}배</b>`}}
   else h='<span style="color:var(--mut);font-size:13px">면적을 입력하면 참고 시세 범위가 계산됩니다.</span>';
   $('#est').innerHTML=h;
   // 차트
